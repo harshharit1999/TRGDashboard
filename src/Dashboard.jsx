@@ -4,10 +4,10 @@ const Dashboard = () => {
   return (
     <div className='flex gap-2 p-4'>
     <div className='w-[80%]'>
-      Hello
+      Graphs
     </div>
     <div className='w-[20%]'>
-      hi
+      Chatbot
     </div>
     </div>
   )
