@@ -18,6 +18,7 @@ import {
   Upload,
   Send,
   MessageCircle,
+  X,
 } from "lucide-react";
 import Chatbot from "./Chatbot";
 
@@ -35,14 +36,7 @@ ChartJS.register(
 
 const Dashboard = () => {
   const [portfolioData, setPortfolioData] = useState(null);
-  const [chatMessages, setChatMessages] = useState([
-    {
-      id: 1,
-      type: "bot",
-      message:
-        "Hello! I can help you analyze your portfolio data. What would you like to know?",
-    },
-  ]);
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const fileInputRef = useRef(null);
 
   //  Fetch portfolio data from API
@@ -101,6 +95,19 @@ const Dashboard = () => {
         label: "Expected Return (%)",
         data: portfolioData.funds.map((fund) => fund.expectedReturn),
         backgroundColor: ["#3B82F6", "#10B981", "#8B5CF6", "#F59E0B"],
+        borderRadius: 8,
+        borderSkipped: false,
+      },
+    ],
+  };
+
+  const volatilityChartData = {
+    labels: portfolioData.funds.map((fund) => fund.name),
+    datasets: [
+      {
+        label: "Volatility (%)",
+        data: portfolioData.funds.map((fund) => fund.volatility),
+        backgroundColor: ["#DC2626", "#EA580C", "#CA8A04", "#16A34A"],
         borderRadius: 8,
         borderSkipped: false,
       },
@@ -174,14 +181,14 @@ const Dashboard = () => {
             <BarChart3 className="h-8 w-8 text-blue-600" />
             <div>
               <h1 className="text-2xl font-bold text-gray-900">
-                Portfolio Analytics Dashboard
+                TRG Risk Analytics Dashboard
               </h1>
               <p className="text-sm text-gray-600">
                 Comprehensive risk and performance analysis
               </p>
             </div>
           </div>
-          <div className="flex items-center space-x-4">
+          {/* <div className="flex items-center space-x-4">
             <button
               onClick={() => fileInputRef.current?.click()}
               className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
@@ -196,7 +203,7 @@ const Dashboard = () => {
               className="hidden"
               accept=".csv,.json,.xlsx"
             />
-          </div>
+          </div> */}
         </div>
       </div>
 
@@ -272,7 +279,7 @@ const Dashboard = () => {
       {/* Main Content */}
       <div className="flex flex-col lg:flex-row gap-6 p-6 flex-1">
         {/* Graphs Section */}
-        <div className="w-full lg:w-[70%] space-y-6">
+        <div className="w-full space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Bar Chart */}
             <div className="bg-white p-6 rounded-lg shadow-lg">
@@ -281,6 +288,30 @@ const Dashboard = () => {
               </h3>
               <div className="h-64">
                 <Bar data={barChartData} options={chartOptions} />
+              </div>
+            </div>
+
+            {/* Volatility Bar Chart - Replaces Pie Chart */}
+            <div className="bg-white p-6 rounded-lg shadow-lg">
+              <h3 className="text-lg font-semibold mb-4 text-gray-800">
+                Volatility Comparison
+              </h3>
+              <div className="h-64">
+                <Bar
+                  data={volatilityChartData}
+                  options={{
+                    ...chartOptions,
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        title: {
+                          display: true,
+                          text: "Volatility (%)",
+                        },
+                      },
+                    },
+                  }}
+                />
               </div>
             </div>
 
@@ -305,16 +336,6 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Pie Chart */}
-            <div className="bg-white p-6 rounded-lg shadow-lg">
-              <h3 className="text-lg font-semibold mb-4 text-gray-800">
-                Portfolio Allocation
-              </h3>
-              <div className="h-64">
-                <Pie data={pieChartData} options={chartOptions} />
-              </div>
-            </div>
-
             {/* Line Chart */}
             <div className="bg-white p-6 rounded-lg shadow-lg">
               <h3 className="text-lg font-semibold mb-4 text-gray-800">
@@ -326,7 +347,36 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
-        <Chatbot />
+        {/* Floating Button */}
+        <div className="fixed bottom-6 right-6">
+          <button
+            onClick={() => setIsChatOpen((prev) => !prev)}
+            className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg hover:bg-blue-700 transition"
+          >
+            {isChatOpen ? (
+              <>
+                <X className="h-5 w-5" />
+                <span>Close</span>
+              </>
+            ) : (
+              <>
+                <MessageCircle className="h-5 w-5" />
+                <span>Need a hand ?</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Overlay when chatbot is open */}
+        {isChatOpen && (
+          <div className="fixed inset-0 bg-black/50 z-40" />
+        )}
+        {/* Chatbot popup */}
+        {isChatOpen && (
+          <div className="fixed bottom-20 right-6 w-96 h-[500px] z-50">
+            <Chatbot onClose={() => setIsChatOpen(false)} />
+          </div>
+        )}
       </div>
     </div>
   );
