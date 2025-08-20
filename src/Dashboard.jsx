@@ -43,7 +43,6 @@ const Dashboard = () => {
         "Hello! I can help you analyze your portfolio data. What would you like to know?",
     },
   ]);
-  const [currentMessage, setCurrentMessage] = useState("");
   const fileInputRef = useRef(null);
 
   //  Fetch portfolio data from API
@@ -94,7 +93,7 @@ const Dashboard = () => {
     return <div className="p-6">Loading portfolio data...</div>;
   }
 
-  // ✅ Chart configurations
+  //  Chart configurations
   const barChartData = {
     labels: portfolioData.funds.map((fund) => fund.name),
     datasets: [
